@@ -1,0 +1,692 @@
+{
+	"info": {
+		"_postman_id": "ae-graduation-project",
+		"name": "AutomationExercise API Collection",
+		"description": "Complete API testing collection for AutomationExercise.com — Graduation Project by Abdelrahman",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "https://automationexercise.com/api"
+		},
+		{
+			"key": "test_email",
+			"value": ""
+		},
+		{
+			"key": "test_password",
+			"value": "Abdelrahman@2025"
+		},
+		{
+			"key": "test_name",
+			"value": "Abdelrahman"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Generate unique email for each collection run",
+					"if (!pm.collectionVariables.get('test_email') || pm.collectionVariables.get('test_email') === '') {",
+					"    const uniqueEmail = 'testuser_' + Date.now() + '@test.com';",
+					"    pm.collectionVariables.set('test_email', uniqueEmail);",
+					"}"
+				]
+			}
+		}
+	],
+	"item": [
+		{
+			"name": "Products",
+			"item": [
+				{
+					"name": "API 1: Get All Products List",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has products list', function () {",
+									"    const jsonData = JSON.parse(pm.response.text());",
+									"    pm.expect(jsonData.responseCode).to.eql(200);",
+									"    pm.expect(jsonData.products).to.be.an('array');",
+									"    pm.expect(jsonData.products.length).to.be.greaterThan(0);",
+									"});",
+									"",
+									"pm.test('Each product has required fields', function () {",
+									"    const jsonData = JSON.parse(pm.response.text());",
+									"    const product = jsonData.products[0];",
+									"    pm.expect(product).to.have.property('id');",
+									"    pm.expect(product).to.have.property('name');",
+									"    pm.expect(product).to.have.property('price');",
+									"    pm.expect(product).to.have.property('brand');",
+									"    pm.expect(product).to.have.property('category');",
+									"});",
+									"",
+									"pm.test('Response time is less than 5 seconds', function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/productsList",
+							"host": ["{{base_url}}"],
+							"path": ["productsList"]
+						},
+						"description": "Get all products list from the API"
+					}
+				},
+				{
+					"name": "API 2: POST To All Products List (405)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200 (server returns 200 with error in body)', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response code is 405 - Method Not Supported', function () {",
+									"    const jsonData = JSON.parse(pm.response.text());",
+									"    pm.expect(jsonData.responseCode).to.eql(405);",
+									"    pm.expect(jsonData.message).to.eql('This request method is not supported.');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/productsList",
+							"host": ["{{base_url}}"],
+							"path": ["productsList"]
+						},
+						"description": "POST to products list — should return 405 Method Not Supported"
+					}
+				},
+				{
+					"name": "API 5: POST To Search Product",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has searched products', function () {",
+									"    const jsonData = JSON.parse(pm.response.text());",
+									"    pm.expect(jsonData.responseCode).to.eql(200);",
+									"    pm.expect(jsonData.products).to.be.an('array');",
+									"    pm.expect(jsonData.products.length).to.be.greaterThan(0);",
+									"});",
+									"",
+									"pm.test('Searched products contain the search term', function () {",
+									"    const jsonData = JSON.parse(pm.response.text());",
+									"    const hasTop = jsonData.products.some(p => p.name.toLowerCase().includes('top'));",
+									"    pm.expect(hasTop).to.be.true;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "search_product",
+									"value": "top",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/searchProduct",
+							"host": ["{{base_url}}"],
+							"path": ["searchProduct"]
+						},
+						"description": "Search for products by name"
+					}
+				},
+				{
+					"name": "API 6: POST To Search Product Without Parameter (400)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200 (server returns 200 with error in body)', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response code is 400 - Bad Request', function () {",
+									"    const jsonData = JSON.parse(pm.response.text());",
+									"    pm.expect(jsonData.responseCode).to.eql(400);",
+									"    pm.expect(jsonData.message).to.include('search_product parameter is missing');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/searchProduct",
+							"host": ["{{base_url}}"],
+							"path": ["searchProduct"]
+						},
+						"description": "Search without parameter — should return 400 Bad Request"
+					}
+				}
+			]
+		},
+		{
+			"name": "Brands",
+			"item": [
+				{
+					"name": "API 3: Get All Brands List",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has brands list', function () {",
+									"    const jsonData = JSON.parse(pm.response.text());",
+									"    pm.expect(jsonData.responseCode).to.eql(200);",
+									"    pm.expect(jsonData.brands).to.be.an('array');",
+									"    pm.expect(jsonData.brands.length).to.be.greaterThan(0);",
+									"});",
+									"",
+									"pm.test('Each brand has id and brand name', function () {",
+									"    const jsonData = JSON.parse(pm.response.text());",
+									"    const brand = jsonData.brands[0];",
+									"    pm.expect(brand).to.have.property('id');",
+									"    pm.expect(brand).to.have.property('brand');",
+									"});",
+									"",
+									"pm.test('Response time is less than 5 seconds', function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/brandsList",
+							"host": ["{{base_url}}"],
+							"path": ["brandsList"]
+						},
+						"description": "Get all brands list from the API"
+					}
+				},
+				{
+					"name": "API 4: PUT To All Brands List (405)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200 (server returns 200 with error in body)', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response code is 405 - Method Not Supported', function () {",
+									"    const jsonData = JSON.parse(pm.response.text());",
+									"    pm.expect(jsonData.responseCode).to.eql(405);",
+									"    pm.expect(jsonData.message).to.eql('This request method is not supported.');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/brandsList",
+							"host": ["{{base_url}}"],
+							"path": ["brandsList"]
+						},
+						"description": "PUT to brands list — should return 405 Method Not Supported"
+					}
+				}
+			]
+		},
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "API 7: POST To Verify Login with Valid Details",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response confirms user exists', function () {",
+									"    const jsonData = JSON.parse(pm.response.text());",
+									"    pm.expect(jsonData.responseCode).to.eql(200);",
+									"    pm.expect(jsonData.message).to.eql('User exists!');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "email",
+									"value": "{{test_email}}",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "{{test_password}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/verifyLogin",
+							"host": ["{{base_url}}"],
+							"path": ["verifyLogin"]
+						},
+						"description": "Verify login with valid registered credentials"
+					}
+				},
+				{
+					"name": "API 8: POST To Verify Login Without Email (400)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200 (server returns 200 with error in body)', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response code is 400 - Missing Parameter', function () {",
+									"    const jsonData = JSON.parse(pm.response.text());",
+									"    pm.expect(jsonData.responseCode).to.eql(400);",
+									"    pm.expect(jsonData.message).to.include('email or password parameter is missing');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "password",
+									"value": "{{test_password}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/verifyLogin",
+							"host": ["{{base_url}}"],
+							"path": ["verifyLogin"]
+						},
+						"description": "Verify login without email — should return 400"
+					}
+				},
+				{
+					"name": "API 9: DELETE To Verify Login (405)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200 (server returns 200 with error in body)', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response code is 405 - Method Not Supported', function () {",
+									"    const jsonData = JSON.parse(pm.response.text());",
+									"    pm.expect(jsonData.responseCode).to.eql(405);",
+									"    pm.expect(jsonData.message).to.eql('This request method is not supported.');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/verifyLogin",
+							"host": ["{{base_url}}"],
+							"path": ["verifyLogin"]
+						},
+						"description": "DELETE to verify login — should return 405"
+					}
+				},
+				{
+					"name": "API 10: POST To Verify Login with Invalid Details (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200 (server returns 200 with error in body)', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response code is 404 - User Not Found', function () {",
+									"    const jsonData = JSON.parse(pm.response.text());",
+									"    pm.expect(jsonData.responseCode).to.eql(404);",
+									"    pm.expect(jsonData.message).to.eql('User not found!');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "email",
+									"value": "invalid_email_{{$randomInt}}@fake.com",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "wrongpassword123",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/verifyLogin",
+							"host": ["{{base_url}}"],
+							"path": ["verifyLogin"]
+						},
+						"description": "Verify login with invalid credentials — should return 404"
+					}
+				}
+			]
+		},
+		{
+			"name": "User Account",
+			"item": [
+				{
+					"name": "API 11: POST To Create User Account",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Generate unique email for this request",
+									"const uniqueEmail = 'testuser_' + Date.now() + '@test.com';",
+									"pm.collectionVariables.set('test_email', uniqueEmail);"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response code is 201 - User Created', function () {",
+									"    const jsonData = JSON.parse(pm.response.text());",
+									"    pm.expect(jsonData.responseCode).to.eql(201);",
+									"    pm.expect(jsonData.message).to.eql('User created!');",
+									"});",
+									"",
+									"pm.test('Response time is less than 5 seconds', function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{ "key": "name", "value": "{{test_name}}", "type": "text" },
+								{ "key": "email", "value": "{{test_email}}", "type": "text" },
+								{ "key": "password", "value": "{{test_password}}", "type": "text" },
+								{ "key": "title", "value": "Mr", "type": "text" },
+								{ "key": "birth_date", "value": "15", "type": "text" },
+								{ "key": "birth_month", "value": "06", "type": "text" },
+								{ "key": "birth_year", "value": "1998", "type": "text" },
+								{ "key": "firstname", "value": "Abdelrahman", "type": "text" },
+								{ "key": "lastname", "value": "Tester", "type": "text" },
+								{ "key": "company", "value": "TestCompany", "type": "text" },
+								{ "key": "address1", "value": "123 Test Street", "type": "text" },
+								{ "key": "address2", "value": "", "type": "text" },
+								{ "key": "country", "value": "United States", "type": "text" },
+								{ "key": "zipcode", "value": "90001", "type": "text" },
+								{ "key": "state", "value": "California", "type": "text" },
+								{ "key": "city", "value": "Los Angeles", "type": "text" },
+								{ "key": "mobile_number", "value": "01234567890", "type": "text" }
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/createAccount",
+							"host": ["{{base_url}}"],
+							"path": ["createAccount"]
+						},
+						"description": "Create a new user account with all required fields"
+					}
+				},
+				{
+					"name": "API 14: GET User Account Detail by Email",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has user details', function () {",
+									"    const jsonData = JSON.parse(pm.response.text());",
+									"    pm.expect(jsonData.responseCode).to.eql(200);",
+									"    pm.expect(jsonData.user).to.be.an('object');",
+									"});",
+									"",
+									"pm.test('User details contain correct fields', function () {",
+									"    const jsonData = JSON.parse(pm.response.text());",
+									"    const user = jsonData.user;",
+									"    pm.expect(user).to.have.property('id');",
+									"    pm.expect(user).to.have.property('name');",
+									"    pm.expect(user).to.have.property('email');",
+									"    pm.expect(user).to.have.property('first_name');",
+									"    pm.expect(user).to.have.property('last_name');",
+									"    pm.expect(user).to.have.property('company');",
+									"    pm.expect(user).to.have.property('country');",
+									"});",
+									"",
+									"pm.test('Email matches the requested email', function () {",
+									"    const jsonData = JSON.parse(pm.response.text());",
+									"    pm.expect(jsonData.user.email).to.eql(pm.collectionVariables.get('test_email'));",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/getUserDetailByEmail?email={{test_email}}",
+							"host": ["{{base_url}}"],
+							"path": ["getUserDetailByEmail"],
+							"query": [
+								{
+									"key": "email",
+									"value": "{{test_email}}"
+								}
+							]
+						},
+						"description": "Get user account details by email address"
+					}
+				},
+				{
+					"name": "API 13: PUT To Update User Account",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response code is 200 - User Updated', function () {",
+									"    const jsonData = JSON.parse(pm.response.text());",
+									"    pm.expect(jsonData.responseCode).to.eql(200);",
+									"    pm.expect(jsonData.message).to.eql('User updated!');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{ "key": "name", "value": "Abdelrahman Updated", "type": "text" },
+								{ "key": "email", "value": "{{test_email}}", "type": "text" },
+								{ "key": "password", "value": "{{test_password}}", "type": "text" },
+								{ "key": "title", "value": "Mr", "type": "text" },
+								{ "key": "birth_date", "value": "15", "type": "text" },
+								{ "key": "birth_month", "value": "06", "type": "text" },
+								{ "key": "birth_year", "value": "1998", "type": "text" },
+								{ "key": "firstname", "value": "Abdelrahman", "type": "text" },
+								{ "key": "lastname", "value": "Updated", "type": "text" },
+								{ "key": "company", "value": "UpdatedCompany", "type": "text" },
+								{ "key": "address1", "value": "456 Updated Street", "type": "text" },
+								{ "key": "address2", "value": "Suite 200", "type": "text" },
+								{ "key": "country", "value": "United States", "type": "text" },
+								{ "key": "zipcode", "value": "90002", "type": "text" },
+								{ "key": "state", "value": "New York", "type": "text" },
+								{ "key": "city", "value": "New York City", "type": "text" },
+								{ "key": "mobile_number", "value": "09876543210", "type": "text" }
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/updateAccount",
+							"host": ["{{base_url}}"],
+							"path": ["updateAccount"]
+						},
+						"description": "Update user account details"
+					}
+				},
+				{
+					"name": "API 12: DELETE User Account",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response code is 200 - Account Deleted', function () {",
+									"    const jsonData = JSON.parse(pm.response.text());",
+									"    pm.expect(jsonData.responseCode).to.eql(200);",
+									"    pm.expect(jsonData.message).to.eql('Account deleted!');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "email",
+									"value": "{{test_email}}",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "{{test_password}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/deleteAccount",
+							"host": ["{{base_url}}"],
+							"path": ["deleteAccount"]
+						},
+						"description": "Delete the test user account — cleanup step"
+					}
+				}
+			]
+		}
+	]
+}
